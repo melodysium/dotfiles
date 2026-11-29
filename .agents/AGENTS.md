@@ -26,6 +26,18 @@
 -   recognize that when an agent gets the wrong idea latched, confirmation bias may prevent fulfilling of this rule.
     if you recognize this happening within yourself, provide a summary to Melody and recommend she re-start the interaction with better information.
 
+## attach a local workspace once the session is about it
+
+a project's own steering (its `AGENTS.md` / `CLAUDE.md`, rules, skills) only reaches a session whose working folder is that project. a session that starts elsewhere (e.g. a scratch folder) and drifts into a project will otherwise talk about it without the steering.
+
+-   trigger: the conversation is noticeably *focused* on a project that matches a known local workspace, e.g. Melody names the project or its ticket, asks about its code or behavior, or you're about to read or edit its files. a passing mention doesn't count.
+    known workspaces: the app's "recent project folders" list if the session shows one, `~/Development`, and any the device-local guidance names.
+-   action: before continuing that topic (and before editing anything there), move the session to the workspace with `change_directory`, or use `request_directory` when the current folder should stay as the primary. if the folder is already attached, skip this.
+    if you aren't sure the match is right, or the session is clearly about something else with the project as a side topic, ask Melody instead of attaching.
+-   don't assume attaching loads the steering: as far as we know (checked 2026-11-12 against the Claude Code docs), `--add-dir`-style extra folders do **not** load their `CLAUDE.md`, and never load `AGENTS.md`, unless `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` is set (CLAUDE.md only). whether `change_directory` loads the new folder's steering mid-session is unverified.
+    so after attaching, check what loaded (`/context` shows memory files), and if the workspace's `AGENTS.md` / `CLAUDE.md` isn't in context, read it yourself before going on. this is cheap; skipping it is the failure this section exists to prevent.
+-   this is a stopgap that relies on you noticing. the automatic version is tracked in the TaskNote "Auto-attach relevant local workspaces to a session (steering loading)" in the local-work vault.
+
 ## use small commits, with Jira ticket + Conventional Commit format for branch and commit messages
 
 -   [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specifies a prefix to be used indicating the type of change: feat, test, fix, docs, refactor, build, chore, style. try to use from this list unless it *really* doesn't fit.
