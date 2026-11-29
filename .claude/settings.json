@@ -38,6 +38,10 @@
       "Edit(~/.claude/skills/**)",
       "Edit(~/.agents/skills/**)"
     ],
+    "deny": [
+      "Read(~/.claude/state/push-review/.key)",
+      "Bash(cat ~/.claude/state/push-review/.key*)"
+    ],
     "additionalDirectories": [
       "~/.agents/skills",
       "~/.claude/skills"
@@ -86,6 +90,17 @@
       }
     ],
     "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME\"/.claude/hooks/review-before-push.sh",
+            "timeout": 20,
+            "statusMessage": "Checking for a recorded self-review before pushing..."
+          }
+        ]
+      },
       {
         "hooks": [
           {
