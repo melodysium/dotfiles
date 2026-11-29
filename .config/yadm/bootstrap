@@ -44,6 +44,7 @@ if [[ -f "$brewfile_install" ]]; then
     echo "installing $kind \"$name\" (not managed by brew bundle; self-updates from here)"
     brew install $flag "$name"
   done <"$brewfile_install"
+fi
 
 
 label_section "APP STORE APPS"
