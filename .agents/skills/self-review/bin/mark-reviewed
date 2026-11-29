@@ -1,0 +1,29 @@
+#!/bin/bash
+# Record that a self-review loop ended in "Ship it" for a commit, so the review-before-push hook lets that
+# commit be pushed. Run from inside the repo, only after a reviewer actually returned "Ship it".
+#   usage: mark-reviewed <rev> "Ship it"
+# <rev> is a jj revset or git rev (e.g. the bookmark you are about to push). The marker is keyed by the full
+# commit id, so any later change to the commit invalidates it.
+set -euo pipefail
+
+rev=${1:?usage: mark-reviewed <rev> "Ship it"}
+verdict=${2:-}
+[ "$verdict" = "Ship it" ] || { echo "mark-reviewed: only a 'Ship it' verdict can be recorded (got '${verdict}')." >&2; exit 1; }
+
+source "$HOME/.claude/hooks/review-marker-lib.sh"
+mkdir -p "$REVIEW_STATE"
+if [ ! -f "$REVIEW_STATE/.key" ]; then
+  (umask 077; openssl rand -hex 32 > "$REVIEW_STATE/.key")
+fi
+
+if jj --ignore-working-copy root >/dev/null 2>&1; then
+  commit=$(jj --ignore-working-copy --color=never log -r "$rev" --no-graph -T 'commit_id ++ "\n"')
+else
+  commit=$(git rev-parse --verify "$rev^{commit}")
+fi
+[ "$(printf '%s\n' "$commit" | wc -l | tr -d ' ')" = 1 ] && [ ${#commit} -eq 40 ] \
+  || { echo "mark-reviewed: '$rev' must resolve to exactly one commit (got: $commit)" >&2; exit 1; }
+
+epoch=$(date +%s)
+printf '%s\t%s\t%s\n' "$verdict" "$epoch" "$(review_sig "$commit" "$verdict" "$epoch")" > "$REVIEW_STATE/$commit"
+echo "recorded review of ${commit:0:12} ($verdict)"
