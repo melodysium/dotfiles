@@ -81,3 +81,6 @@ abbr "jje"="jj edit"
 abbr "jjn"="jj new"
 abbr "jjnt"="jj new 'trunk()'"
 abbr "jjst"="jj status"
+
+# speech
+abbr "shh"="pkill -x say"
