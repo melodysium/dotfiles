@@ -1,6 +1,7 @@
 
 # bootstrapping
 brew "yadm"
+brew "mas"
 
 # shell goodness
 brew "wget"
@@ -50,6 +51,7 @@ cask "visual-studio-code"
 cask "docker-desktop"
 cask "sublime-text"
 cask "obsidian"
+#cask "bitwarden" 2026-01-31: bug prevents Firefox biometric unlock. workaround to install from App Store, via `mas` command (installed via brew)
 cask "spotify"
 cask "iterm2"
 cask "firefox"
@@ -60,3 +62,4 @@ cask "flux-app"
 cask "music-presence"
 cask "claude-code"
 cask "ghostty"
+cask "discord"

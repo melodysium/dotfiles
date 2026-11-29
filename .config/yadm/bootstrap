@@ -44,6 +44,15 @@ if [[ -f "$brewfile_install" ]]; then
     echo "installing $kind \"$name\" (not managed by brew bundle; self-updates from here)"
     brew install $flag "$name"
   done <"$brewfile_install"
+
+
+label_section "APP STORE APPS"
+# via command `mas` installed by brew
+# https://github.com/mas-cli/mas
+
+# Bitwarden
+if ! mas list | grep "Bitwarden" >/dev/null; then
+  mas install 1352778147 # determined via `mas search Bitwarden`
 fi
 
 
