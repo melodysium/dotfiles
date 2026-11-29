@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# speak: say TEXT aloud, replacing any speech already playing.
+#
+# usage: speak "text to say"        background: returns at once, speech keeps playing (default)
+#        speak --wait "text"        foreground: returns only when the speech has finished;
+#                                   exits nonzero if it was cut off (e.g. by a later speak/--stop)
+#        speak --status             prints "playing" (exit 0) or "idle" (exit 1)
+#        speak --stop               silence without speaking
+#        (text may also be piped on stdin)
+# env:   SPEAK_VOICE  voice name (default: Zoe (Premium))
+#        SPEAK_RATE   words per minute passed to `say -r` (default: voice's own rate)
+#
+# Starting any speech stops ANY running `say` process first (including ones
+# from other sessions). --status and --stop are likewise machine-wide.
+set -euo pipefail
+
+VOICE="${SPEAK_VOICE:-Zoe (Premium)}"
+RATE="${SPEAK_RATE:-}"
+wait_for_end=0
+
+case "${1:-}" in
+  --stop)
+    pkill -x say 2>/dev/null || true
+    exit 0
+    ;;
+  --status)
+    if pgrep -x say >/dev/null; then echo playing; exit 0; else echo idle; exit 1; fi
+    ;;
+  --wait)
+    wait_for_end=1
+    shift
+    ;;
+esac
+
+if [ $# -gt 0 ]; then text="$*"; else text="$(cat)"; fi
+[ -n "$text" ] || exit 0
+
+pkill -x say 2>/dev/null || true
+
+args=()
+if say -v '?' | grep -Fq -- "$VOICE "; then
+  args+=(-v "$VOICE")
+else
+  echo "speak: voice '$VOICE' not installed; using the system default voice" >&2
+fi
+if [ -n "$RATE" ]; then args+=(-r "$RATE"); fi
+
+# ${args[@]+...} keeps macOS's bash 3.2 happy when args is empty under `set -u`.
+if [ "$wait_for_end" = 1 ]; then
+  exec say ${args[@]+"${args[@]}"} -- "$text"
+fi
+nohup say ${args[@]+"${args[@]}"} -- "$text" >/dev/null 2>&1 &
+disown
