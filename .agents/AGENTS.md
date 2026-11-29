@@ -45,13 +45,10 @@ a project's own steering (its `AGENTS.md` / `CLAUDE.md`, rules, skills) only rea
 -   branches should be named: `<TICKET-ID>-<type>-<summary>`
 -   commits should be messaged: `<TICKET-ID>: <type>: <summary>`
 
-## version control: use jj/Jujutsu
+## version control
 
--   FYI: this user uses Jujutsu for version control, with teammates using `git`.
--   for any **state-changing** version control commands, use `jj` commands instead of `git` ones.
--   for any **read-only** version control commands, both `jj` and `git` commands are permitted.
--   if a repo has not yet been initialized to use `jj`, pause and ask the user if they'd like to initialize `jj` in the repo.
--   when one agent is rewriting jj history or the working copy, parallel subagents can still help if they're **report-only** (no filesystem writes, not even temp files); save their results yourself afterwards.
+-   this user uses Jujutsu (`jj`); teammates use `git`. consult the `jj-version-control` skill before any state-changing version control command.
+-   self-review before pushing: before `jj git push` / `git push` / opening a PR for code changes, run the `self-review` skill (read-only subagent review loop) on what will be pushed, and apply or surface its findings. consider skipping for docs-only or config-only pushes, and say so when skipped (the hook takes `CLAUDE_SKIP_PUSH_REVIEW='<reason>'`). this adds a gate; it does not authorize pushing.
 
 ## documentation
 
