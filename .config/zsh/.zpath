@@ -49,7 +49,7 @@ export PATH="/usr/local/texlive/2025/bin/universal-darwin:$PATH"
 
 # Pyenv setup
 #export PYENV_ROOT="$HOME/.pyenv"
-#eval "$(pyenv init -)"
+# eval "$(pyenv init -)"
 
 # 2026-02-27: switch to lazy-loading nvm via lazyload zsh plugin
 # 2026-10-22: adding markdownlint-cli2 so that it's always invokable
