@@ -206,5 +206,9 @@
     }
   },
   "theme": "dark",
-  "model": "sonnet"
+  "model": "sonnet",
+  "skipWorkflowUsageWarning": true,
+  "skillOverrides": {
+    "code-review": "off"
+  }
 }
