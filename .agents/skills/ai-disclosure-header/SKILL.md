@@ -128,8 +128,8 @@ python3 -I ~/.agents/skills/ai-disclosure-header/scripts/session-usage.py --sess
   `cost` prices these at list API prices from `scripts/pricing.json`. It is an estimate,
   not what the Enterprise plan bills; `≥` means a model had no price on file.
 - **Measuring part of a session**: `--since` / `--until` (ISO UTC timestamps) slice by
-  call time. Use them only when asked about a specific stretch; the line on a post
-  covers the whole session tree.
+  call time. Use them when a later scope shouldn't be counted (see "Refreshing it" below)
+  or when asked about a specific stretch; otherwise the line covers the whole session tree.
 - **Scope: this session tree.** The script adds ` across N sessions + M subagents` by
   itself, only when it is more than one simple session. If other sessions plausibly
   contributed (a handoff, a fork, a PR continued from an earlier session), ask Melody
@@ -152,13 +152,19 @@ python3 -I ~/.agents/skills/ai-disclosure-header/scripts/session-usage.py --sess
   page). Skip it on comments and follow-ups about work whose main body already reports it.
 - Include it on **standalone** comments (no main body reports it), including short ones
   (it keeps the `usage:` label in the short form) and on public surfaces like GitHub.
-- It is a **snapshot at first post**. Don't refresh it when editing. After a larger
-  revision, say what changed in a new comment, which carries its own usage line. Ideally
-  the revision happens in a new session, so the figures are that session's own. If it
-  happens in the same session, report the whole session's totals (cumulative, as the
-  script does by default): that is deliberate, because it shows how expensive a new turn
-  on an old session can be (the cache has expired, so the context is paid for again as
-  new input).
+- **Refreshing it** (revised 2026-11-11, Melody; this replaces the earlier "snapshot at
+  first post, never refresh" rule). It follows the *core effort*, not the post:
+    - **More turns on the same core effort in the same session** (e.g. a review round
+      and edits after the PR was opened): refresh the usage line. Rerun the script with
+      `--until <end of that effort's last turn>`, not "now", so that later, unrelated
+      scopes in the same session aren't folded in. Cumulative totals up to that point are
+      intended: they show what a later turn on an old session costs (an expired cache
+      means the context is paid for again as new input). Fetch the current text first and
+      keep Melody's hand edits.
+    - **A new session, or a new scope in the same session**: leave the original header
+      alone. Either post a new usage line in some output about the new scope (a comment),
+      or post nothing. Ideally such work happens in a new session so its figures are its
+      own; otherwise slice with `--since`/`--until`.
 
 ## Melody may drop the header after heavy editing
 
@@ -222,7 +228,8 @@ even if you posted it moments ago. Header lines have been wiped or reset by late
 edits (e.g. a description rewrite following `change-description-style`) that worked from
 a stale copy. Edit from the fetched text, carry the header over verbatim (including
 Melody's hand edits and the usage line), and fetch it back afterwards to confirm it
-survived. This is also why the usage line is a first-post snapshot: leave it as posted.
+survived. Change the usage line only as "Refreshing it" (under Line 3) allows; an edit
+about a new scope leaves it as posted.
 
 ## Placement
 
