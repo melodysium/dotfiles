@@ -65,3 +65,11 @@ Renaming a file through Obsidian (UI, or the Obsidian CLI `move`) silently rewri
 - `[[wiki-links]]` don't render on most git hosts. Use `[text](path.md)` in files teammates will read there.
 - **Don't put `#` (or `|`, `^`, `[`, `]`) in note filenames.** Wikilinks reserve them for section, alias, block and nesting syntax, so `[[foo#123]]` breaks. Write `claude-code 95348`, not `claude-code#95348`. Keep the `#` in URLs and prose, just not in the filename or wikilink target. Grep for the old name after any rename, including scheduled-task prompts.
 - After moving a repo into a vault, grep for stale old paths in docs and skills.
+
+## Angle brackets: avoid them in free text
+
+Obsidian renders raw HTML, so a `<` followed by a letter, `/` or `!` is read as a tag. A placeholder like `<root page link>` in running text (learned 2026-11-10) swallowed the rest of a focus-list note, and a backslash escape (`\<`) did not reliably fix it.
+
+- **In prose,** write placeholders as `[root page link]` or `(root page link)`, or put them in backticks (`` `<root page link>` ``). Code spans and fenced blocks are safe, as are leading `>` quote markers, arrows like `->`, and comparisons like `>= 8`. Markdown autolinks `<https://...>` also work.
+- **Check before finishing a note.** Search it for `<` followed by a letter outside code and fix any hits. Broken rendering is easy to miss from the CLI.
+- **HTML is allowed on purpose** when it is the convenient tool for a fancier read-only render (a collapsible `<details>` block, a coloured table, an image with a set width). Prefer plain Markdown whenever the note is something Melody will edit or answer inline, since HTML blocks are awkward to edit in the Obsidian editor; keep HTML for display-only notes and say so at the top of the note.
