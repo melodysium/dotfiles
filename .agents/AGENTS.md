@@ -44,6 +44,15 @@ a project's own steering (its `AGENTS.md` / `CLAUDE.md`, rules, skills) only rea
 -   separate commits MUST be made for each separate logical change or component, e.g. `test` and `feat` of a behavior, `fix` and associated `refactor`, `DAO` vs `Service` vs `Controller`.
 -   branches should be named: `<TICKET-ID>-<type>-<summary>`
 -   commits should be messaged: `<TICKET-ID>: <type>: <summary>`
+-   **for GitHub repos** (e.g. contributions to open-source projects), use this format instead, with the issue linked in a trailing `Fixes #123` (or `Refs #123` when the commit only contributes toward it):
+
+    ```
+    <type>(optional scope): short description
+
+    Optional longer explanation
+
+    Fixes #123
+    ```
 
 ## version control
 
