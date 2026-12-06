@@ -1,0 +1,9 @@
+#!/bin/sh
+# run by sleepwatcher (brew service) just before the Mac sleeps.
+# turns bluetooth off and leaves it off; re-enable manually after wake.
+log=$HOME/.local/state/bt-idle-off/sleep-hook.log
+mkdir -p "$(dirname "$log")"
+bu=/opt/homebrew/bin/blueutil
+echo "$(date '+%F %T') sleep hook fired; power before: $($bu --power 2>&1)" >>"$log"
+$bu --power 0 >>"$log" 2>&1
+echo "$(date '+%F %T') power after: $($bu --power 2>&1)" >>"$log"

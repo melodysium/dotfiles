@@ -142,6 +142,14 @@ if ! jenv versions | grep "openjdk64-21" >/dev/null; then
 fi
 
 
+label_section "BLUETOOTH AUTO-OFF"
+# ~/.sleep (run by sleepwatcher before sleep) and the idle-off LaunchAgent both call blueutil,
+# which needs Bluetooth permission (System Settings > Privacy & Security > Bluetooth).
+brew services start sleepwatcher
+launchctl bootout "gui/$UID/com.melodysium.bt-idle-off" 2>/dev/null
+launchctl bootstrap "gui/$UID" "$HOME/Library/LaunchAgents/com.melodysium.bt-idle-off.plist"
+
+
 label_section "YADM GIT HOOKS"
 # the yadm repo uses a tracked hooks dir instead of the global one (core.hooksPath in ~/.gitconfig).
 # the pre-push hook only checks remotes marked public: `yadm gitconfig remote.<name>.public true`

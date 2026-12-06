@@ -1,0 +1,47 @@
+#!/bin/zsh
+# turn bluetooth OFF once no bluetooth device has been connected for N minutes.
+# never turns bluetooth back on (re-enable manually). run once a minute by the
+# launchd agent ~/Library/LaunchAgents/com.melodysium.bt-idle-off.plist.
+#
+# env: BT_IDLE_MINUTES (default 10), DRY_RUN=1 (log only, don't power off)
+# companion: ~/.sleep (sleepwatcher) turns bluetooth off right before sleep.
+
+emulate -L zsh
+setopt err_return no_unset
+
+blueutil=/opt/homebrew/bin/blueutil
+minutes=${BT_IDLE_MINUTES:-10}
+state_dir=$HOME/.local/state/bt-idle-off
+since_file=$state_dir/idle-since
+mkdir -p "$state_dir"
+
+log() { print -r -- "$(date '+%F %T') $*"; }
+
+power=$($blueutil --power)
+if [[ $power != 1 ]]; then
+  rm -f "$since_file" # already off: nothing to track
+  exit 0
+fi
+
+connected=$($blueutil --connected)
+if [[ -n $connected ]]; then
+  rm -f "$since_file" # something is connected: reset the idle clock
+  exit 0
+fi
+
+now=$(date +%s)
+if [[ ! -f $since_file ]]; then
+  print -r -- "$now" >"$since_file"
+  exit 0
+fi
+
+idle_secs=$(( now - $(<"$since_file") ))
+if (( idle_secs >= minutes * 60 )); then
+  if [[ ${DRY_RUN:-0} == 1 ]]; then
+    log "DRY RUN: would power off (no devices connected for ${idle_secs}s)"
+  else
+    log "powering off bluetooth (no devices connected for ${idle_secs}s)"
+    $blueutil --power 0
+    rm -f "$since_file"
+  fi
+fi
