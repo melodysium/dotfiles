@@ -36,7 +36,8 @@
       "Bash(python3 -m py_compile *)",
       "Bash(mvn*)",
       "Edit(~/.claude/skills/**)",
-      "Edit(~/.agents/skills/**)"
+      "Edit(~/.agents/skills/**)",
+      "mcp__ccd_pr__bind_pr"
     ],
     "deny": [
       "Read(~/.claude/state/push-review/.key)",
