@@ -8,6 +8,5 @@
 # for each one not already installed, runs `brew install` once to get it
 # onto the machine. After that, the app manages its own updates.
 
-cask "bitwarden"
 cask "discord"
 cask "ticktick"

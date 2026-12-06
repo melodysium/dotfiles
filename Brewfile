@@ -62,7 +62,6 @@ cask "flux-app"
 cask "music-presence"
 cask "claude-code"
 cask "ghostty"
-cask "discord"
 cask "font-iosevka-nerd-font"
 # bluetooth auto-off: ~/.local/bin/bt-idle-off + ~/.sleep + LaunchAgent com.melodysium.bt-idle-off
 brew "blueutil"
