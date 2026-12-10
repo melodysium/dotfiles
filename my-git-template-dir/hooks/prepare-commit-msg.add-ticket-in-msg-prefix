@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 #
 # Filename:   prepare-commit-msg
 # Location:   .git/hooks/
