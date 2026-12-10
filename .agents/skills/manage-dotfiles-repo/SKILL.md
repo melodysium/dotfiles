@@ -26,8 +26,8 @@ yadm fetch <remote>          # each remote by name; tracking refs go stale
 yadm ls-remote --heads <remote>   # ground truth for what each remote has
 ```
 
-- **Branches:** `main` is the shared base. Every other branch is an *extension* of main for one context (work, personal). Extension branches are kept as small as possible and rebased onto `main`.
-- **Remotes:** each remote receives `main` plus its own extension branch(es), nothing else. The public remote gets `main` and the personal branch only. Which branch and remote are which (names, URLs) is private: see `~/.agents/AGENTS.local.md`. If it's not there, ask Melody.
+- **Branches:** `main` is the shared base. Every other branch is an *extension* of main for one context (work, linux). Extension branches are kept as small as possible and rebased onto `main`. Per-device differences that are not private (macOS vs Linux, personal vs work devices) belong on `main` as **classes** (next section), not on a branch.
+- **Remotes:** each remote receives `main` plus its own extension branch(es), nothing else. The public remote gets `main` and the generic extension branches (e.g. `linux`) only. Which branch and remote are which (names, URLs) is private: see `~/.agents/AGENTS.local.md`. If it's not there, ask Melody.
 - **Config commands:** `yadm config` writes to yadm's own identity file (`~/.config/yadm/config`), which git hooks and plain `git` can't see. For real repo config (hooks path, remote flags) use **`yadm gitconfig`**.
 - **Identity is per branch.** `main`, and anything that goes to a public remote, must be authored **and** committed as the public identity (`melodysium <melodysium@gmail.com>`). A work branch may use its own identity. Mechanism: the repo config (`~/.local/share/yadm/repo.git/config`) sets `user.*` to the public identity, plus `[includeIf "onbranch:<branch>"] path = <file>` for a branch that needs another one (the file sits beside the repo config and holds a `[user]` section; both are machine-local and untracked, and which branch uses whose identity is private: see `~/.agents/AGENTS.local.md`).
   - `yadm commit` on the **checked-out** branch picks the right identity up by itself.
@@ -40,16 +40,35 @@ yadm ls-remote --heads <remote>   # ground truth for what each remote has
 | Change | Goes to |
 |---|---|
 | Useful on any machine, nothing private | `main` |
-| Only meaningful for one context (work tooling, work skills, personal packages) | that extension branch, as a **new file** |
+| Only meaningful on some devices, nothing private (macOS-only, Linux-only, personal-device packages) | `main`, as a class alternate (see "Classes and alternates") |
+| Only meaningful for one private context (work tooling, work skills) | that extension branch, as a **new file** |
 | Mixed: a generic edit entangled with a private one | split it: generic part to `main`, private part to the extension branch |
 | A tracked-on-main file that needs private content | **genericize it** on `main`, put the private part in a new file on the extension branch |
 | Secrets, caches, history, installer-managed files, generated or borrowed files | the exclude list (below), never a branch |
 
-- **Prefer new files over edits to shared files on extension branches.** Edits conflict on every rebase and tend to leak back. Give `main` a hook that loads an optional `*.local` file (see `.config/yadm/bootstrap` for `bootstrap.local`, and the `.zshrc.local` / `.gitconfig.local` pattern), then put context-specific content in that file on the extension branch.
+- **Prefer new files over edits to shared files on extension branches.** Edits conflict on every rebase and tend to leak back. Give `main` a hook that loads an optional `*.local` file (see `bootstrap_local` in `.config/yadm/bootstrap-common`, and the `.zshrc.local` / `.gitconfig.local` pattern), then put context-specific content in that file on the extension branch.
 - **Skills and docs on `main` are generic only.** Use "work ticket" and "wiki page", not product or employer names. Context-specific guidance goes in a skill that exists only on the extension branch, or in `~/.agents/AGENTS.local.md`.
 - Home-directory dotfiles that tools create (`~/.zprofile`, `~/.zshrc`, …) while `ZDOTDIR` points elsewhere are a smell: the shell never reads them. De-duplicate against what's in `$ZDOTDIR`, then keep, adapt, or drop what remains.
 
 ## Workflow
+
+## Classes and alternates
+
+Each device sets its classes with `yadm config --add local.class <name>` (stored in the repo config, never pushed). yadm links the best-matching `file##class.<name>` to `file`; a class that is not set makes that variant inert (it is still checked out, just not linked).
+
+| Class | Set on |
+|---|---|
+| `macos` | every Mac |
+| `linux` | Linux devices (currently the VPS) |
+| `personal` | graphical day-to-day devices (personal packages; work devices never have it) |
+
+- **Prefer a portable base file with guards** (`command -v x`, `[[ -f ... ]]`) over alternates. Where a file mixes shared and OS-specific content, keep the shared part at its path and move the rest into an optional include that is a class alternate (`.zshrc` sources `.zshrc_macos` if it exists; jj's `configs/editors.toml##class.macos`).
+- **Whole-file alternates** are for files that are entirely OS-specific, or that have two real variants (`bootstrap##class.macos` / `##class.linux`, `.claude/settings.json##class.*`). Editing the live file edits the variant through the symlink, so commits still work from `$HOME`. Claude Code writes through a symlinked `settings.json`; other tools that rewrite their own config (p10k, karabiner, iTerm) are untested, so watch for a real file replacing the link.
+- **Skills** that must not load on some devices live in `~/.config/yadm/alt/.agents/skills/<name>##class.<c>`: a skills folder is scanned by directory, so an inert variant next to the link would still load.
+- **Brewfile extras**: `Brewfile##class.macos` evaluates every `~/Brewfile.*`, so a class adds packages with `Brewfile.<name>##class.<name>` (e.g. `Brewfile.personal`), no code change.
+- **Bootstrap**: `.config/yadm/bootstrap` is `bootstrap##class.macos` or `##class.linux`; shared steps (yadm hooks, `bootstrap.local`) live in `bootstrap-common`. Both must stay idempotent.
+- Check which variant is live with `yadm list`/`ls -l`, and re-link after changing classes or adding variants with `yadm alt`.
+- Zsh plugins are loaded by sheldon (`~/.config/sheldon/plugins.toml`), not brew or oh-my-zsh, so they are the same on every OS.
 
 ### 1. Preflight
 Run the verification block above. Note which branch is checked out (the others can only be committed to via plumbing or a worktree) and whether any branch needs a rebase onto `main`.
