@@ -66,3 +66,12 @@ cask "font-iosevka-nerd-font"
 # bluetooth auto-off: ~/.local/bin/bt-idle-off + ~/.sleep + LaunchAgent com.melodysium.bt-idle-off
 brew "blueutil"
 brew "sleepwatcher" # service started in yadm bootstrap
+
+
+# per-class extras: evaluate every ~/Brewfile.<name> in the home dir, so `brew bundle` picks them up on its own.
+# yadm links a class's file into place (e.g. `Brewfile.personal##class.personal` -> Brewfile.personal), so only
+# the classes set on this machine contribute. skip the raw `##` variants (they would load twice) and the lockfile.
+Dir.glob(File.join(Dir.home, "Brewfile.*")).sort.each do |extra|
+  next if extra.include?("##") || extra.end_with?(".lock.json")
+  instance_eval(File.read(extra), extra)
+end

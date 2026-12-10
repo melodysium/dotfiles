@@ -182,12 +182,6 @@ if [[ -d "$HOME/tmp-yadm" ]]; then
 fi
 
 
-export LOCAL_BREWFILE="$HOME/Brewfile.local"
-if [[ -f "$LOCAL_BREWFILE" ]]; then
-  label_section "LOCAL BREWFILE"
-  brew bundle check --file="$LOCAL_BREWFILE" >/dev/null || brew bundle install --file="$LOCAL_BREWFILE"
-fi
-
 export LOCAL_BOOTSTRAP="$HOME/.config/yadm/bootstrap.local"
 if [[ -f "$LOCAL_BOOTSTRAP" ]]; then
   label_section "LOCAL BOOTSTRAP"
