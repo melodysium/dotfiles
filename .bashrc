@@ -1,11 +1,9 @@
+[ -f "$HOME/.config/zsh/.fzf.bash" ] && source "$HOME/.config/zsh/.fzf.bash"
 
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+[ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
 
-[ -f ~/.fzf.bash ] && source ~/.fzf.bash
-
-. "$HOME/.cargo/env"
-. "$HOME/.local/bin/env"
-
-eval "$(/opt/homebrew/bin/brew shellenv)"
+[ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv)"
 
 
 # nvm/npm setup

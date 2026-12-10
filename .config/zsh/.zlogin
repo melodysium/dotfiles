@@ -5,7 +5,7 @@
 # navi setup
 # 2025-10-28 replace default widget with my own that just changes the keybind
 #eval "$(navi widget zsh)"
-source "${ZDOTDIR}/.navi.sh"
+command -v navi &>/dev/null && source "${ZDOTDIR}/.navi.sh"
 
 #   Keybinds
 #   -------------------------------------------

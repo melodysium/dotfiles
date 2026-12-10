@@ -3,8 +3,8 @@ export PATH="$PATH:$HOME/.docker/bin"
 # End of Docker Desktop section.
 
 # echo "hello from .profile!"
-. "$HOME/.cargo/env"
-. "$HOME/.local/bin/env"
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+[ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
 
 # nvm setup
 export NVM_DIR="$HOME/.nvm"

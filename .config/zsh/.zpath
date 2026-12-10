@@ -14,11 +14,14 @@ else
   export ZPATH_HAS_ALREADY_RUN=true
 fi
 
-# homebrew setup
-eval "$(/opt/homebrew/bin/brew shellenv)"
+# homebrew setup (macOS)
+[[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
 
-# load sheldon package manager
-eval "$(sheldon source)"
+# user-local binaries (sheldon, jj, etc. on hosts without homebrew)
+export PATH="$HOME/.local/bin:$PATH"
+
+# load sheldon package manager (plugins without a profile; interactive ones load from .zshrc_human)
+command -v sheldon &>/dev/null && eval "$(sheldon source)"
 
 # set JJ config dir (allows multiple files, different per device)
 export JJ_CONFIG="$HOME/.config/jj/configs"
@@ -42,7 +45,7 @@ export PATH="$PATH:$HOME/my-git-custom-commands"
 export PATH="$PATH:/Applications/Sublime Text.app/Contents/SharedSupport/bin"
 
 # cargo setup
-. "$HOME/.cargo/env"
+[[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
 
 # texlive
 export PATH="/usr/local/texlive/2025/bin/universal-darwin:$PATH"
@@ -55,15 +58,17 @@ export PATH="/usr/local/texlive/2025/bin/universal-darwin:$PATH"
 # 2026-10-22: adding markdownlint-cli2 so that it's always invokable
 # TODO: how to handle other globally-installed npm tools? just add them all here manually? is there any programmatic way to list those globally installed packages without invoking npm itself? currently markdownlint-cli2 is the only one I have / care about, so this doesn't need to be solved now...
 export NVM_DIR="$HOME/.nvm"
-lazyload nvm npm node markdownlint-cli2 -- 'source "$NVM_DIR/nvm.sh"'
+[[ -s "$NVM_DIR/nvm.sh" ]] && lazyload nvm npm node markdownlint-cli2 -- 'source "$NVM_DIR/nvm.sh"'
 
 # jenv
-local jenv_shims=(~/.jenv/shims/*(N:t))
-lazyload jenv mvn $jenv_shims -- 'eval "$(jenv init -)"'
+if [[ -d ~/.jenv ]]; then
+  local jenv_shims=(~/.jenv/shims/*(N:t))
+  lazyload jenv mvn $jenv_shims -- 'eval "$(jenv init -)"'
+fi
 
 # Preferred editor for local and remote sessions
 # export EDITOR=/usr/bin/vim # 2026-02-27 goodbye vim, you've served me well
-if [[ -n $SSH_CONNECTION ]]; then
+if [[ -n $SSH_CONNECTION ]] || ! command -v code-term-editor &>/dev/null; then
   export EDITOR='vim'
 else
   export EDITOR="code-term-editor" # defined in .local/bin/code-term-editor
@@ -73,7 +78,7 @@ fi
 # 2025-10-28: workaround uv-installed python being unable to use the 'venv' module
 # https://github.com/astral-sh/uv/issues/8821#issuecomment-2710003787
 export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
-export PATH=$(dirname $(realpath $(which python3))):$PATH
+command -v python3 &>/dev/null && export PATH=$(dirname $(realpath $(which python3))):$PATH
 
 export ACTIVATE_PERSONAL_CONFIG=".activate-personal-config"
 
