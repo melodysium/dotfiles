@@ -20,8 +20,8 @@ fi
 # user-local binaries (sheldon, jj, etc. on hosts without homebrew)
 export PATH="$HOME/.local/bin:$PATH"
 
-# load sheldon package manager (plugins without a profile; interactive ones load from .zshrc_human)
-command -v sheldon &>/dev/null && eval "$(sheldon source)"
+# load sheldon package manager (profile "base"; interactive plugins load from .zshrc_human)
+command -v sheldon &>/dev/null && eval "$(SHELDON_PROFILE=base sheldon source)"
 
 # set JJ config dir (allows multiple files, different per device)
 export JJ_CONFIG="$HOME/.config/jj/configs"

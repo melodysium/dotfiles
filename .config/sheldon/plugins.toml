@@ -14,8 +14,42 @@ shell = "zsh"
 
 [plugins]
 
-# [plugins.zsh-nvm]
-# github = "lukechilds/zsh-nvm"
-
+# loaded in every zsh, from .zpath with `SHELDON_PROFILE=base sheldon source`
 [plugins.zsh-lazyload]
 github = "qoomon/zsh-lazyload"
+profiles = ["base"]
+
+# Interactive plugins, loaded from .zshrc_human with `SHELDON_PROFILE=<profile> sheldon source`.
+# They load in three steps because oh-my-zsh and the config after it sit between them:
+#   human-pre:  before oh-my-zsh (zsh-autocomplete must come before compinit)
+#   human-mid:  right after oh-my-zsh (needs compinit; p10k config is sourced next)
+#   human-post: last (autosuggestions and syntax-highlighting must wrap widgets after everything else)
+
+[plugins.zsh-autocomplete]
+github = "marlonrichert/zsh-autocomplete"
+profiles = ["human-pre"]
+
+[plugins.powerlevel10k]
+github = "romkatv/powerlevel10k"
+profiles = ["human-mid"]
+
+[plugins.fzf-tab]
+github = "Aloxaf/fzf-tab"
+profiles = ["human-mid"]
+
+[plugins.zsh-shift-select]
+github = "jirutka/zsh-shift-select"
+profiles = ["human-mid"]
+
+[plugins.zsh-abbr]
+github = "olets/zsh-abbr"
+profiles = ["human-post"]
+
+[plugins.zsh-autosuggestions]
+github = "zsh-users/zsh-autosuggestions"
+profiles = ["human-post"]
+
+# MUST be last
+[plugins.zsh-syntax-highlighting]
+github = "zsh-users/zsh-syntax-highlighting"
+profiles = ["human-post"]

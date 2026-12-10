@@ -61,18 +61,10 @@ fpath+=~/.zfunc
 # TODO: these seem not to be working, why?
 export ABBR_GET_AVAILABLE_ABBREVIATION=1
 export ABBR_LOG_AVAILABLE_ABBREVIATION=1
-if type brew &>/dev/null; then
-  FPATH=$(brew --prefix)/share/zsh-abbr:$FPATH
-  # You may also need to force rebuild `zcompdump`:
-  # rm -f ~/.zcompdump; compint
-  # Additionally, if you receive "zsh compinit: insecure directories"
-  # warnings when attempting to load these completions, you may need
-  # to run these commands:
-  # chmod go-w '/opt/homebrew/share'
-  # chmod -R go-w '/opt/homebrew/share/zsh'
-fi
 
-source $(brew --prefix)/share/zsh-autocomplete/zsh-autocomplete.plugin.zsh
+# interactive plugins come from sheldon (see ~/.config/sheldon/plugins.toml), in three steps
+# around oh-my-zsh. step 1: zsh-autocomplete must load before compinit.
+eval "$(SHELDON_PROFILE=human-pre sheldon source)"
 # https://github.com/marlonrichert/zsh-autocomplete?tab=readme-ov-file#configuration
 # Wait with autocompletion until typing stops for a certain amount of seconds
 # zstyle ':autocomplete:*' delay 1.0  # seconds (float)
@@ -123,7 +115,7 @@ export ZSH="$HOME/.oh-my-zsh"
 # load a random theme each time oh-my-zsh is loaded, in which case,
 # to know which specific one was loaded, run: echo $RANDOM_THEME
 # See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
-ZSH_THEME="powerlevel10k/powerlevel10k"
+ZSH_THEME="" # powerlevel10k is loaded by sheldon (human-mid) right after oh-my-zsh
 
 # Set list of themes to pick from when loading at random
 # Setting this variable when ZSH_THEME=random will cause zsh to load
@@ -187,8 +179,7 @@ ZSH_THEME="powerlevel10k/powerlevel10k"
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(
 #  git # 2026-02-26: replacing with custom abbreviations
-  fzf-tab
-  zsh-shift-select
+  # fzf-tab, zsh-shift-select: now loaded by sheldon (human-mid)
 )
 
 # https://scottspence.com/posts/speeding-up-my-zsh-shell
@@ -196,6 +187,9 @@ DISABLE_UPDATE_PROMPT=true
 DISABLE_MAGIC_FUNCTIONS="true"
 ZSH_DISABLE_COMPFIX="true"
 source $ZSH/oh-my-zsh.sh
+
+# step 2: after compinit. powerlevel10k, fzf-tab, zsh-shift-select
+eval "$(SHELDON_PROFILE=human-mid sheldon source)"
 
 # User configuration
 
@@ -238,31 +232,22 @@ source $ZSH/oh-my-zsh.sh
 
 
 # zoxide install
-eval "$(zoxide init zsh --cmd=c)"
-function cd() {
-  echo "\033[31;1mNUDGE: try using c (from zoxide) instead!\033[0m" >&2
-  builtin cd "$@"
-}
-function cl() { c "$@" && ls }
+if command -v zoxide &>/dev/null; then
+  eval "$(zoxide init zsh --cmd=c)"
+  function cd() {
+    echo "\033[31;1mNUDGE: try using c (from zoxide) instead!\033[0m" >&2
+    builtin cd "$@"
+  }
+  function cl() { c "$@" && ls }
+fi
 
 
 # extra cool fzf stuff
 source "${ZDOTDIR}/.fzf-git.sh"
 
 
-# zsh-abbr!
-source $(brew --prefix)/share/zsh-abbr/zsh-abbr.zsh
-
-
-# autosuggestions
-# https://github.com/zsh-users/zsh-autosuggestions/blob/master/INSTALL.md
-source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-
-
-# syntax-highlighting
-# MUST be one of the last things sourced
-# https://github.com/zsh-users/zsh-syntax-highlighting/blob/master/INSTALL.md
-source $(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+# step 3: zsh-abbr, zsh-autosuggestions, and zsh-syntax-highlighting (MUST be one of the last things sourced)
+eval "$(SHELDON_PROFILE=human-post sheldon source)"
 
 
 # https://github.com/marlonrichert/zsh-autocomplete?tab=readme-ov-file#configuration
@@ -336,10 +321,16 @@ bindkey '^X^U' redo
 
 # Claude-generated code to make selections (from zsh-shift-select) work more like GUI text editors
 # --- shift-select: replace/cut/copy the selection ---
+# system clipboard on macOS; elsewhere (e.g. over ssh) an OSC 52 escape asks the terminal to set it
+shift-select::clipboard() {
+  if (( $+commands[pbcopy] )); then pbcopy
+  else printf '\e]52;c;%s\a' "$(base64 | tr -d '\n')"
+  fi
+}
 shift-select::copy() {
   ((REGION_ACTIVE)) || return 0
   local s=$(( MARK < CURSOR ? MARK : CURSOR )) e=$(( MARK < CURSOR ? CURSOR : MARK ))
-  print -rn -- "${BUFFER[s+1,e]}" | pbcopy   # keeps the selection, like a text field
+  print -rn -- "${BUFFER[s+1,e]}" | shift-select::clipboard   # keeps the selection, like a text field
 }
 shift-select::delete() {
   local s=$(( MARK < CURSOR ? MARK : CURSOR )) e=$(( MARK < CURSOR ? CURSOR : MARK ))
@@ -369,7 +360,7 @@ bindkey -M emacs '^[[99;9u' shift-select::copy '^[[120;9u' shift-select::cut  # 
 
 
 # thefuck
-eval $(thefuck --alias)
+command -v thefuck &>/dev/null && eval $(thefuck --alias)
 
 # fzf
 source "${ZDOTDIR}/.fzf.zsh"
@@ -379,8 +370,10 @@ test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell
 
 
 # use `bat` as a drop-in replacement
-alias bat="/opt/homebrew/bin/bat --wrap=never"
-alias cat='/opt/homebrew/bin/bat --wrap=never --paging=never'
+if command -v bat &>/dev/null; then
+  alias bat="bat --wrap=never"
+  alias cat='bat --wrap=never --paging=never'
+fi
 #alias man='batman'
 export LESS="-FINRS"
 export PAGER="bat"
