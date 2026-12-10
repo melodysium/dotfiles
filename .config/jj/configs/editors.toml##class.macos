@@ -1,0 +1,10 @@
+#:schema https://docs.jj-vcs.dev/latest/config-schema.json
+# GUI diff/merge editors, only linked on macOS (JJ_CONFIG is a directory, so jj merges this with global-config.toml)
+
+[ui]
+diff-editor = "meld-3-emptybase"
+merge-editor = "idea"
+
+[merge-tools.meld-3-emptybase]
+program = "meld-3-emptybase" # shell script in .local/bin
+edit-args = ["$left", "$right", "$output"]

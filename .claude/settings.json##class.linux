@@ -1,0 +1,119 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(sort*)",
+      "Bash(sed*)",
+      "Bash(grep*)",
+      "Bash(rg*)",
+      "Bash(find*)",
+      "Bash(head*)",
+      "Bash(tail*)",
+      "Bash(cat*)",
+      "Bash(ls*)",
+      "Bash(echo*)",
+      "Bash(mkdir*)",
+      "Bash(diff*)",
+      "Bash(env*)",
+      "Bash(* --version*)",
+      "Bash(* -version*)",
+      "Bash(* --help*)",
+      "Bash(git log*)",
+      "Bash(git tag -l*)",
+      "Bash(git describe*)",
+      "Bash(git rev-parse*)",
+      "Bash(git cat-file*)",
+      "Bash(git fetch*)",
+      "Bash(git show*)",
+      "Bash(jj status*)",
+      "Bash(jj new*)",
+      "Bash(jj log*)",
+      "Bash(jj show*)",
+      "Bash(jj diff*)",
+      "Bash(jj describe*)",
+      "Bash(jj bookmark create*)",
+      "Bash(jj squash*)",
+      "Bash(jj git init*)",
+      "Bash(python3 -m py_compile *)",
+      "Bash(mvn*)",
+      "Edit(~/.claude/skills/**)",
+      "Edit(~/.agents/skills/**)",
+      "mcp__ccd_pr__bind_pr"
+    ],
+    "deny": [
+      "Read(~/.claude/state/push-review/.key)",
+      "Bash(cat ~/.claude/state/push-review/.key*)"
+    ],
+    "additionalDirectories": [
+      "~/.agents/skills",
+      "~/.claude/skills"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME\"/.claude/hooks/jj-coauthor-trailer.sh",
+            "timeout": 15,
+            "statusMessage": "Adding co-author trailer to jj commit message..."
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME\"/.claude/hooks/review-before-push.sh",
+            "timeout": 20,
+            "statusMessage": "Checking for a recorded self-review before pushing..."
+          }
+        ]
+      }
+    ],
+    "WorktreeCreate": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME\"/.claude/hooks/vcs-worktree-create.sh",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "WorktreeRemove": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME\"/.claude/hooks/vcs-worktree-remove.sh",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "judgement-yields-navigation@jyn-plugins": true,
+    "clangd-lsp@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "jyn-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "jyn514/dotfiles"
+      }
+    }
+  },
+  "theme": "dark",
+  "model": "sonnet",
+  "skipWorkflowUsageWarning": true,
+  "skillOverrides": {
+    "code-review": "off"
+  }
+}
