@@ -1,0 +1,111 @@
+#!/bin/bash
+# `yadm bootstrap` for hosts with class linux: a headless Ubuntu/Debian VPS or devbox.
+# Idempotent: every step checks first and skips what is already installed.
+# Installs the shell environment (zsh, p10k and plugins via sheldon, fzf, zoxide, bat, ripgrep), vim, git helpers
+# (difftastic), jj and Claude Code. Packages come from apt where the packaged version is good enough, and from
+# upstream releases (into ~/.local/bin) for the fast-moving ones.
+
+set -eo pipefail
+source "$HOME/.config/yadm/bootstrap-common" # label_section, bootstrap_yadm_git_hooks, bootstrap_local
+
+have() { command -v "$1" &>/dev/null; }
+SUDO=""; [[ "$(id -u)" -ne 0 ]] && SUDO="sudo"
+
+case "$(uname -m)" in
+  x86_64 | amd64) ARCH=x86_64 ;;
+  aarch64 | arm64) ARCH=aarch64 ;;
+  *) echo "unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+esac
+
+mkdir -p "$HOME/.local/bin"
+export PATH="$HOME/.local/bin:$PATH"
+
+# latest release tag of a github repo, without the API (no rate limit): follow the /releases/latest redirect
+github_latest_tag() {
+  curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/$1/releases/latest" | sed 's|.*/tag/||'
+}
+
+# install_release <binary> <repo> <asset template>: download the latest release tarball and put <binary> in ~/.local/bin.
+# in the template, {tag} is the release tag and {arch} is x86_64 or aarch64.
+install_release() {
+  local bin="$1" repo="$2" template="$3" tag asset tmp
+  have "$bin" && return 0
+  tag="$(github_latest_tag "$repo")"
+  asset="${template//\{tag\}/$tag}"; asset="${asset//\{arch\}/$ARCH}"
+  echo "installing $bin $tag from $repo"
+  tmp="$(mktemp -d)"
+  curl -fsSL "https://github.com/$repo/releases/download/$tag/$asset" | tar -xz -C "$tmp"
+  install -m 755 "$(find "$tmp" -type f -name "$bin" | head -n 1)" "$HOME/.local/bin/$bin"
+  rm -rf "$tmp"
+}
+
+
+label_section "APT PACKAGES"
+apt_packages=(zsh git vim curl ca-certificates tar gzip unzip jq python3 ripgrep bat)
+missing=()
+for pkg in "${apt_packages[@]}"; do
+  dpkg -s "$pkg" &>/dev/null || missing+=("$pkg")
+done
+if ((${#missing[@]})); then
+  echo "installing: ${missing[*]}"
+  $SUDO apt-get update
+  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y "${missing[@]}"
+fi
+# on Debian/Ubuntu the bat binary is called batcat
+if ! have bat && have batcat; then
+  ln -s "$(command -v batcat)" "$HOME/.local/bin/bat"
+fi
+
+
+label_section "SHELL TOOLS"
+# fzf: apt's version is too old for `fzf --zsh`, so use upstream's
+if ! have fzf; then
+  [[ -d "$HOME/.fzf" ]] || git clone --depth 1 https://github.com/junegunn/fzf "$HOME/.fzf"
+  "$HOME/.fzf/install" --bin
+  ln -sf "$HOME/.fzf/bin/fzf" "$HOME/.local/bin/fzf"
+fi
+
+# zoxide
+if ! have zoxide; then
+  curl -fsSL https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh | sh
+fi
+
+# sheldon: loads the zsh plugins (p10k, autosuggestions, etc.) listed in ~/.config/sheldon/plugins.toml
+install_release sheldon rossmacarthur/sheldon 'sheldon-{tag}-{arch}-unknown-linux-musl.tar.gz'
+
+
+label_section "GIT TOOLS"
+# difftastic: ~/.gitconfig and jj use `difft` as their diff tool
+install_release difft Wilfred/difftastic 'difft-{tag}-{arch}-unknown-linux-gnu.tar.gz'
+# jujutsu
+install_release jj jj-vcs/jj 'jj-{tag}-{arch}-unknown-linux-musl.tar.gz'
+
+
+label_section "ZSH"
+# oh-my-zsh: only the checkout, not its installer (that would write its own ~/.zshrc)
+if [[ ! -d "$HOME/.oh-my-zsh" ]]; then
+  git clone --depth 1 https://github.com/ohmyzsh/ohmyzsh "$HOME/.oh-my-zsh"
+fi
+
+# clone every sheldon plugin now, so the first interactive shell is not the one to wait for it
+for profile in base human-pre human-mid human-post; do
+  SHELDON_PROFILE=$profile sheldon lock
+done
+
+# login shell
+if [[ "$(getent passwd "$USER" | cut -d: -f7)" != */zsh ]]; then
+  echo "changing login shell to zsh"
+  $SUDO chsh -s "$(command -v zsh)" "$USER"
+fi
+
+
+bootstrap_yadm_git_hooks
+
+
+label_section "CLAUDE CODE"
+if ! have claude; then
+  curl -fsSL https://claude.ai/install.sh | bash
+fi
+
+
+bootstrap_local

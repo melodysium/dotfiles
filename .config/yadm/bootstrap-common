@@ -1,0 +1,31 @@
+# shared by bootstrap##class.macos and bootstrap##class.linux (sourced, never run on its own).
+# keep it plain sh-compatible so it works from both the zsh and bash bootstraps.
+
+label_section() {
+  printf '\n\n\n'
+  printf '\033[1;36m----------------------------------------------\033[0m\n'
+  printf '\033[1;36m| %s\033[0m\n' "$1"
+  printf '\033[1;36m----------------------------------------------\033[0m\n'
+}
+
+bootstrap_yadm_git_hooks() {
+  label_section "YADM GIT HOOKS"
+  # the yadm repo uses a tracked hooks dir instead of the global one (core.hooksPath in ~/.gitconfig).
+  # the pre-push hook only checks remotes marked public: `yadm gitconfig remote.<name>.public true`
+  yadm gitconfig core.hooksPath "$HOME/.config/yadm/git-hooks"
+
+  # the public identity is this repo's default, so a plain `yadm commit` never uses the global one.
+  # a branch that needs another identity gets it from an `[includeIf "onbranch:<branch>"]` in the repo config;
+  # that must come AFTER these keys (later wins), so keep it in a work-branch-only bootstrap.local.
+  # see "Identity is per branch" in ~/.agents/skills/manage-dotfiles-repo/SKILL.md
+  yadm gitconfig user.name melodysium
+  yadm gitconfig user.email melodysium@gmail.com
+}
+
+bootstrap_local() {
+  LOCAL_BOOTSTRAP="$HOME/.config/yadm/bootstrap.local"
+  if [ -f "$LOCAL_BOOTSTRAP" ]; then
+    label_section "LOCAL BOOTSTRAP"
+    . "$LOCAL_BOOTSTRAP"
+  fi
+}
