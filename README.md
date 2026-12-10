@@ -38,7 +38,8 @@ yadm config --add local.class personal
 ### Setting up a Linux box
 
 ```sh
-yadm clone --no-bootstrap -b linux <repo-url>   # if it refuses because ~/.bashrc and friends exist: yadm checkout -- ~
+yadm clone --no-bootstrap -b linux <repo-url>
+yadm checkout -- ~   # clone leaves existing files that differ (Ubuntu's stock ~/.bashrc, ~/.profile) alone; this replaces them
 yadm config --add local.class linux
 yadm alt
 yadm bootstrap
