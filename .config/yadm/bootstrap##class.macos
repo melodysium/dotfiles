@@ -65,24 +65,10 @@ if [ ! -d "$HOME/.oh-my-zsh" ]; then
   (sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)")
 fi
 
-# other oh-my-zsh plugins
-
-# p10k
-# https://github.com/romkatv/powerlevel10k?tab=readme-ov-file#oh-my-zsh
-p10k_path="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k"
-if [ ! -d "$p10k_path" ]; then
-  git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "$p10k_path"
-fi
-
-fzf_tab_path="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/fzf-tab"
-if [ ! -d "$fzf_tab_path" ]; then
-  git clone https://github.com/Aloxaf/fzf-tab "$fzf_tab_path"
-fi
-
-shift_select_path="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-shift-select"
-if [ ! -d "$shift_select_path" ]; then
-  git clone https://github.com/jirutka/zsh-shift-select "$shift_select_path"
-fi
+# p10k, fzf-tab, zsh-shift-select and the other zsh plugins are cloned by sheldon (~/.config/sheldon/plugins.toml)
+for profile in base human-pre human-mid human-post; do
+  SHELDON_PROFILE=$profile sheldon lock
+done
 
 
 # copy background image to portable path

@@ -12,12 +12,7 @@ brew "bat"
 brew "bat-extras"
 brew "thefuck"
 brew "navi"
-tap "olets/tap"
-brew "zsh-abbr"
-brew "zsh-autosuggestions"
-brew "zsh-autocomplete"
-brew "zsh-syntax-highlighting"
-brew "sheldon"
+brew "sheldon" # loads zsh plugins; see ~/.config/sheldon/plugins.toml
 
 # git stuff
 brew "git"
